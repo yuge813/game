@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "7k7k.app V2.5.0 enrollment.json",
+  "description": "Non-secret configuration only. Structural checks do not establish identity, permission, or wallet authority. The installer separately enforces cross-field consistency and expiry.",
+  "type": "object",
+  "required": [
+    "K7_APP",
+    "K7_OPERATOR",
+    "K7_AUTHORITY",
+    "K7_DECISION_KEY",
+    "K7_APPROVED_REGIONS",
+    "K7_MERCHANT",
+    "K7_OUTGOING",
+    "K7_STAKES",
+    "K7_STAKE",
+    "K7_DEPOSIT",
+    "K7_MAX_WITHDRAWAL",
+    "K7_FEE_BPS",
+    "K7_MAX_FEE_UNITS"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "K7_APP": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,150}$"
+    },
+    "K7_OPERATOR": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,150}$"
+    },
+    "K7_AUTHORITY": {
+      "type": "string",
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$"
+    },
+    "K7_DECISION_KEY": {
+      "type": "string",
+      "pattern": "^MCowBQYDK2VwAyEA[A-Za-z0-9+/]{43}=$"
+    },
+    "K7_APPROVED_REGIONS": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Z]{2}(-[0-9A-Z]{1,4})?$": {
+          "type": "object",
+          "required": [
+            "license",
+            "minAge",
+            "expires"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "license": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,150}$"
+            },
+            "minAge": {
+              "type": "integer",
+              "minimum": 18,
+              "maximum": 100
+            },
+            "expires": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      }
+    },
+    "K7_MERCHANT": {
+      "type": "string",
+      "pattern": "^G[A-Z2-7]{55}$"
+    },
+    "K7_OUTGOING": {
+      "type": "string",
+      "pattern": "^G[A-Z2-7]{55}$"
+    },
+    "K7_STAKES": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      }
+    },
+    "K7_STAKE": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "K7_DEPOSIT": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "K7_MAX_WITHDRAWAL": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "K7_FEE_BPS": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3333
+    },
+    "K7_MAX_FEE_UNITS": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  }
+}
