@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>积分与收支试算 · 7K7K</title>
+<style>
+*{box-sizing:border-box}body{color:#143830;background:#f4f3ee;margin:auto;max-width:920px;padding:18px 12px;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,section{border-radius:18px;background:white;border:1px solid #dee5df;padding:20px;margin:0 0 14px}header{background:#103a33;color:#fff7e5}b{color:#f4ce80;letter-spacing:2px}p{font-size:14px;margin:10px 0 0}h1,h2{margin:4px 0 6px}h2{font-size:18px}button{float:right;border-radius:9px;background:#146151;padding:6px 10px;border:0;color:white;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}label,article,th{font-size:14px;color:#46605a}input,select{font:600 16px system-ui;color:#143830;width:100%;margin-top:4px;padding:8px;border-radius:9px;background:#fafbf9;border:1px solid #b7c7be}table{width:100%;border-collapse:collapse;text-align:right;font-size:15px}td,th{padding:10px 0;border-bottom:1px solid #e7ede7}td:first-child,th:first-child{text-align:left}article{background:#edf5ef;border-radius:12px;padding:12px}output{font-size:20px;display:block;font-weight:650;overflow-wrap:anywhere}.loss{color:#ad3e27}#hint{color:#763e17;font-weight:600}@media(max-width:670px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:14px}h1{font-size:24px}table,th,label{font-size:13px}td:first-child{max-width:7em}}
+</style>
+<header><b>7K7K CLUB　/　站长工具</b><h1>积分与收支试算</h1><p>仅在本机计算，不连接钱包，不修改线上费率。切换积分面额时，每局的 Pi 价值保持不变。</p></header>
+<section><button id="reset">重置示例</button><h2>单笔提现</h2>
+<div class="grid"><label>1 Pi 对应积分<select id="rate"><option>100</option><option>500</option><option selected>1000</option></select></label>
+<label>申请总额（Pi）<input id="gross" type="number" min="0" max="10000" step="0.001" value="0.1"></label>
+<label>网络费（Pi）<input id="fee" type="number" min="0" max="1" step="0.001" value="0.01"></label>
+<label>试算服务费（Pi）<input id="extra" type="number" min="0" max="1" step="0.001" value="0.001"></label></div>
+<p id="point"></p><table><tr><th>结算方式</th><th>玩家实收 Pi</th><th>站方余款 Pi</th></tr><tr><td>当前 · 站方付网络费</td><td id="paid"></td><td id="cost"></td></tr><tr><td>试算 · 玩家付网络费</td><td id="base"></td><td id="zero"></td></tr><tr><td>试算 · 再加服务费</td><td id="net"></td><td id="margin"></td></tr></table><p id="hint"></p><p>收费方案需在充值前公开，提现前列明扣款、费用和实收额，用户确认后方能生效。提现额无法覆盖费用时显示「不可用」。</p></section>
+<section><h2>每日保本测算</h2><div class="grid">
+<label>成功提现笔数<input id="count" type="number" min="0" max="1000000" value="100"></label>
+<label>运营成本（Pi）<input id="fixed" type="number" min="0" max="100000" step="0.01" value="0"></label>
+<label>自转补贴等成本（Pi）<input id="subsidy" type="number" min="0" max="100000" step="0.01" value="0"></label>
+<label>装扮等净收入（Pi）<input id="shop" type="number" min="0" max="100000" step="0.01" value="0"></label>
+<article>当前日净额<output id="daily"></output></article><article>收费后日净额<output id="plan"></output></article><article>当前保本还差<output id="short"></output></article><article>每笔保本总费用<output id="need"></output></article>
+</div><p>每笔保本总费用含网络费。充值形成待兑付余额，对局积分转移不产生站方收入。收款钱包自转发放的积分需要计入补贴。装扮净收入需扣除其自身成本。试算不保证盈利。</p></section>
+<small>1.0.10　·　示例网络费采用已观察到的 0.01 Pi，实际费用以链上记录为准。</small>
+<script>
+const $=id=>document.getElementById(id),ins=[...document.querySelectorAll('input')],unit=10000000;
+const fmt=a=>a.toLocaleString('zh-CN',{maximumFractionDigits:7});
+const put=(id,x,label='')=>{const el=$(id);el.textContent=x===null?'不可用':fmt(x||0)+label;el.classList.toggle('loss',x<0)};
+function refresh(){
+ const invalid=ins.some(e=>e.value===''||e.valueAsNumber<0||!Number.isFinite(e.valueAsNumber)||+e.value>+e.max)||!Number.isInteger(+$('count').value);
+ if(invalid){document.querySelectorAll('td[id],output').forEach(e=>e.textContent='—');$('hint').textContent='请填写有效非负数，笔数须为整数。';$('point').textContent='';return}
+ const n=+$('count').value,r=+$('rate').value,get=id=>Math.round(+$(id).value*unit);
+ const g=get('gross'),f=get('fee'),s=get('extra'),other=get('shop')-get('fixed')-get('subsidy');
+ const net=g-f-s,day=other-f*n;
+ $('point').textContent='充值 0.1 Pi 得 '+fmt(r/10)+' 积分，每局 '+fmt(r/100)+' 积分。本次提现 '+fmt(g*r/unit)+' 积分。';
+ put('paid',g/unit);put('cost',-f/unit);put('base',g>f?(g-f)/unit:null);put('zero',g>f?0:null);
+ put('net',net>0?net/unit:null);put('margin',net>0?s/unit:null);
+ $('hint').textContent=net>0?'含服务费方案合计扣 '+fmt((f+s)*r/unit)+' 积分，占本次提现 '+fmt(Math.round((f+s)/g*10000)/100)+'%。':'提现额不足以覆盖试算费用，不能按此方案出款。';
+ for(const [id,x] of Object.entries({daily:day,plan:net>0?other+s*n:null,short:Math.max(0,-day),need:n?Math.max(0,Math.ceil(-day/n)):null}))put(id,x===null?null:x/unit,' π')
+}
+document.addEventListener('input',refresh);$('reset').onclick=()=>{for(const e of ins)e.value=e.defaultValue;$('rate').value=1000;refresh()};refresh()
+</script></html>
